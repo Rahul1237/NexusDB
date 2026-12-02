@@ -1,0 +1,17 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.log
+data/
+.env
+*.pem
+
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+replay_pid

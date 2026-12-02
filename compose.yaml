@@ -1,0 +1,126 @@
+# NexusDB example cluster: two shards, three Raft members each.
+#
+# Validate:  docker compose config
+# Start:     docker compose up -d
+# Check:     docker compose exec shard-0-node-1 java -cp /app/libs/*:/app/deps/* io.nexusdb.client.Cli put hello world
+# Stop:      docker compose down        (use -v to drop the node data too)
+#
+# Every node runs the same image. Each service overrides the command with its
+# own ReplicatedServer arguments: data dir, self id, host (the service name),
+# gRPC port, and the peers list (service names as hosts). Metrics are exposed
+# on port 39051 inside each container via NEXUSDB_METRICS_PORT.
+#
+# A container's data dir is a named volume, so each node starts on a fresh
+# directory (replicated mode refuses a directory that already has pages.db).
+
+services:
+  shard-0-node-1:
+    image: nexusdb/node:0.1.0
+    environment:
+      NEXUSDB_METRICS_PORT: "39051"
+    ports:
+      - "15051:50051" # gRPC
+      - "19051:39051" # metrics
+    command: ["java", "-cp", "/app/libs/*:/app/deps/*", "io.nexusdb.server.ReplicatedServer",
+              "/data/nexusdb", "1", "shard-0-node-1", "50051",
+              "1=shard-0-node-1:50051,2=shard-0-node-2:50051,3=shard-0-node-3:50051"]
+    volumes:
+      - shard-0-node-1-data:/data/nexusdb
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
+      interval: 5s
+      start_period: 30s
+      retries: 12
+  shard-0-node-2:
+    image: nexusdb/node:0.1.0
+    environment:
+      NEXUSDB_METRICS_PORT: "39051"
+    ports:
+      - "15052:50051"
+      - "19052:39051"
+    command: ["java", "-cp", "/app/libs/*:/app/deps/*", "io.nexusdb.server.ReplicatedServer",
+              "/data/nexusdb", "2", "shard-0-node-2", "50051",
+              "1=shard-0-node-1:50051,2=shard-0-node-2:50051,3=shard-0-node-3:50051"]
+    volumes:
+      - shard-0-node-2-data:/data/nexusdb
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
+      interval: 5s
+      start_period: 30s
+      retries: 12
+  shard-0-node-3:
+    image: nexusdb/node:0.1.0
+    environment:
+      NEXUSDB_METRICS_PORT: "39051"
+    ports:
+      - "15053:50051"
+      - "19053:39051"
+    command: ["java", "-cp", "/app/libs/*:/app/deps/*", "io.nexusdb.server.ReplicatedServer",
+              "/data/nexusdb", "3", "shard-0-node-3", "50051",
+              "1=shard-0-node-1:50051,2=shard-0-node-2:50051,3=shard-0-node-3:50051"]
+    volumes:
+      - shard-0-node-3-data:/data/nexusdb
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
+      interval: 5s
+      start_period: 30s
+      retries: 12
+  shard-1-node-1:
+    image: nexusdb/node:0.1.0
+    environment:
+      NEXUSDB_METRICS_PORT: "39051"
+    ports:
+      - "16051:50051"
+      - "29051:39051"
+    command: ["java", "-cp", "/app/libs/*:/app/deps/*", "io.nexusdb.server.ReplicatedServer",
+              "/data/nexusdb", "4", "shard-1-node-1", "50051",
+              "4=shard-1-node-1:50051,5=shard-1-node-2:50051,6=shard-1-node-3:50051"]
+    volumes:
+      - shard-1-node-1-data:/data/nexusdb
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
+      interval: 5s
+      start_period: 30s
+      retries: 12
+  shard-1-node-2:
+    image: nexusdb/node:0.1.0
+    environment:
+      NEXUSDB_METRICS_PORT: "39051"
+    ports:
+      - "16052:50051"
+      - "29052:39051"
+    command: ["java", "-cp", "/app/libs/*:/app/deps/*", "io.nexusdb.server.ReplicatedServer",
+              "/data/nexusdb", "5", "shard-1-node-2", "50051",
+              "4=shard-1-node-1:50051,5=shard-1-node-2:50051,6=shard-1-node-3:50051"]
+    volumes:
+      - shard-1-node-2-data:/data/nexusdb
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
+      interval: 5s
+      start_period: 30s
+      retries: 12
+  shard-1-node-3:
+    image: nexusdb/node:0.1.0
+    environment:
+      NEXUSDB_METRICS_PORT: "39051"
+    ports:
+      - "16053:50051"
+      - "29053:39051"
+    command: ["java", "-cp", "/app/libs/*:/app/deps/*", "io.nexusdb.server.ReplicatedServer",
+              "/data/nexusdb", "6", "shard-1-node-3", "50051",
+              "4=shard-1-node-1:50051,5=shard-1-node-2:50051,6=shard-1-node-3:50051"]
+    volumes:
+      - shard-1-node-3-data:/data/nexusdb
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/50051"]
+      interval: 5s
+      start_period: 30s
+      retries: 12
+
+volumes:
+  shard-0-node-1-data:
+  shard-0-node-2-data:
+  shard-0-node-3-data:
+  shard-1-node-1-data:
+  shard-1-node-2-data:
+  shard-1-node-3-data:

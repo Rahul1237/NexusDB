@@ -1,0 +1,26 @@
+#!/bin/bash
+# Runs on first boot of each node. Installs Docker if needed, then starts
+# the NexusDB node image with this node's ReplicatedServer arguments.
+# The peers list is rendered by Terraform from the cluster's private IPs.
+set -euo pipefail
+
+if ! command -v docker >/dev/null 2>&1; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -y
+  apt-get install -y docker.io
+  systemctl enable --now docker
+fi
+
+docker pull "${image}"
+
+docker create --name nexusdb \
+  -e NEXUSDB_METRICS_PORT=39051 \
+  -p 50051:50051 \
+  -p 39051:39051 \
+  -v nexusdb-data:/data/nexusdb \
+  --restart unless-stopped \
+  "${image}" \
+  java -cp /app/libs/*:/app/deps/* io.nexusdb.server.ReplicatedServer \
+    /data/nexusdb "${self_id}" "${self_host}" "${grpc_port}" "${peers_csv}"
+
+docker start nexusdb
