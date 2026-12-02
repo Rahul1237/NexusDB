@@ -6,7 +6,7 @@ NexusDB is a key-value database written for Java 21. The storage engine, B+ tree
 
 | Area | Status |
 | --- | --- |
-| Maven reactor, wrapper, smoke test, CI workflow | Implemented. GitHub Actions has not been run, because this tree has not been pushed. |
+| Maven reactor, wrapper, smoke test, CI workflow | Implemented. GitHub Actions runs `verify` on `main` — see the Actions tab on GitHub. |
 | Page store | Implemented and tested. Clean reopen and checksum rejection are covered by `PageStoreTest`. A crash during `allocate` can leave a blank allocated page. The log does not undo it. |
 | Buffer pool | Implemented and tested. Pin, LRU eviction, and flush-before-reuse are covered by `BufferPoolTest`. The local engine's flusher refuses a page whose commit is not yet durable. |
 | B+ tree | Implemented and tested. `put`, `get`, `delete`, `scan`, and `compareAndSet` are covered by `BplusTreeTest` and a `TreeMap` property. A tree with no redo log does not recover a crash. |
